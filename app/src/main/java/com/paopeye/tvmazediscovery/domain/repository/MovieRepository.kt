@@ -1,7 +1,8 @@
 package com.paopeye.tvmazediscovery.domain.repository
 
 import com.paopeye.tvmazediscovery.domain.model.Movie
+import com.paopeye.tvmazediscovery.domain.resultstate.ResultState
 
 interface MovieRepository {
-    suspend fun getMovieList(): List<Movie>
+    suspend fun getMovieList(): ResultState<List<Movie>>
 }

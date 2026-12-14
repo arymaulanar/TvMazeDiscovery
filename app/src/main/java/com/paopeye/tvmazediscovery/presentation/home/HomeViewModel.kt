@@ -2,15 +2,22 @@ package com.paopeye.tvmazediscovery.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.paopeye.tvmazediscovery.domain.model.Movie
 import com.paopeye.tvmazediscovery.domain.repository.MovieRepository
 import com.paopeye.tvmazediscovery.domain.resultstate.ResultState
 import com.paopeye.tvmazediscovery.kit.constant.getCustomMessage
 import com.paopeye.tvmazediscovery.kit.constant.messageRes
 import com.paopeye.tvmazediscovery.presentation.base.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -19,38 +26,80 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val movieRepository: MovieRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow<UiState<List<Movie>>>(UiState.Loading)
+    private val _uiState = MutableStateFlow(HomeUiState())
     val uiState = _uiState.asStateFlow()
-    private val _searchQuery = MutableStateFlow("")
-    val searchQuery = _searchQuery.asStateFlow()
 
+    fun onEvent(event: HomeUiEvent) {
+        when (event) {
+            is HomeUiEvent.OnClickMovie -> {}
+            is HomeUiEvent.OnChangeQuery -> onChangeQuery(event.query)
+        }
+    }
 
     init {
-        onGetMovies()
+        observeSearchQuery()
     }
 
-    fun onSearchQueryChange(query: String) {
-        _searchQuery.value = query
+    private fun onChangeQuery(query: String) {
+        _uiState.update { it.copy(query = query) }
     }
-    private fun onGetMovies() {
+
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    private fun observeSearchQuery() {
         viewModelScope.launch {
-            _uiState.value = UiState.Loading
-            when (val result = movieRepository.getMovieList()) {
-                is ResultState.Success -> {
-                    if (result.data.isEmpty()) {
-                        _uiState.value = UiState.Empty
-                        return@launch
-                    }
-                    _uiState.value = UiState.Success(result.data)
+            _uiState
+                .map { it.query }
+                .distinctUntilChanged()
+                .debounce { query -> if (query.isBlank()) 0L else 500L }
+                .distinctUntilChanged()
+                .flatMapLatest { query ->
+                    if (query.isBlank()) loadMovies() else searchMovies(query)
                 }
+                .collect { content ->
+                    _uiState.update { it.copy(content = content) }
+                }
+        }
+    }
 
-                is ResultState.Error -> {
-                    _uiState.value = UiState.Error(
-                        messageRes = result.errorMessage.messageRes(),
-                        message = getCustomMessage(result.errorMessage)
-                    )
+    private fun loadMovies() = flow {
+        val cached = uiState.value.movies
+        if (cached.isNotEmpty()) {
+            emit(UiState.Success(cached))
+            return@flow
+        }
+        emit(UiState.Loading)
+        when (val result = movieRepository.getMovieList()) {
+            is ResultState.Success -> {
+                if (result.data.isEmpty()) {
+                    emit(UiState.Empty)
+                } else {
+                    _uiState.update { it.copy(movies = result.data) }
+                    emit(UiState.Success(result.data))
                 }
             }
+
+            is ResultState.Error -> emit(
+                UiState.Error(
+                    messageRes = result.errorMessage.messageRes(),
+                    message = getCustomMessage(result.errorMessage)
+                )
+            )
+        }
+    }
+
+    private fun searchMovies(query: String) = flow {
+        emit(UiState.Loading)
+        when (val result = movieRepository.searchMovie(query)) {
+            is ResultState.Success -> emit(
+                if (result.data.isEmpty()) UiState.Empty else UiState.Success(result.data)
+            )
+
+            is ResultState.Error -> emit(
+                UiState.Error(
+                    messageRes = result.errorMessage.messageRes(),
+                    message = getCustomMessage(result.errorMessage)
+                )
+            )
         }
     }
 }

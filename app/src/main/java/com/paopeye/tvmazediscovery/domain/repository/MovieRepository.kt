@@ -5,4 +5,5 @@ import com.paopeye.tvmazediscovery.domain.resultstate.ResultState
 
 interface MovieRepository {
     suspend fun getMovieList(): ResultState<List<Movie>>
+    suspend fun searchMovie(query: String): ResultState<List<Movie>>
 }

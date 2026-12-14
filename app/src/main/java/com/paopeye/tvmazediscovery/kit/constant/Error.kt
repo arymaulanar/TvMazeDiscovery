@@ -33,3 +33,11 @@ fun AppError.messageRes(): Int? = when (this) {
     is AppError.Validation -> null
     is AppError.Unknown -> null
 }
+
+fun getCustomMessage(appError: AppError): String {
+    return when (appError) {
+        is AppError.Validation -> appError.message
+        is AppError.Unknown -> appError.message
+        else -> "Something went wrong."
+    }
+}

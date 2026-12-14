@@ -32,26 +32,56 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+private val TvPulseColorScheme = lightColorScheme(
+    primary = PrimaryDark,
+    onPrimary = OnError,
+    primaryContainer = Primary,
+    onPrimaryContainer = OnPrimary,
+
+    secondary = PrimaryDark,
+    onSecondary = OnError,
+    secondaryContainer = Secondary,
+    onSecondaryContainer = OnPrimary,
+
+    background = Background,
+    onBackground = OnBackground,
+
+    surface = Surface,
+    onSurface = OnSurface,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = OnSurfaceVariant,
+
+    error = Error,
+    onError = OnError,
+
+    outline = Outline
+)
+
 @Composable
 fun TvMazeDiscoveryTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+//    val colorScheme = when {
+//        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+//            val context = LocalContext.current
+//            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+//        }
+//
+//        darkTheme -> DarkColorScheme
+//        else -> LightColorScheme
+//    }
+//
+//    MaterialTheme(
+//        colorScheme = colorScheme,
+//        typography = Typography,
+//        content = content
+//    )
 
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
+        colorScheme = TvPulseColorScheme,
+        typography = TvPulseTypography,
         content = content
     )
 }

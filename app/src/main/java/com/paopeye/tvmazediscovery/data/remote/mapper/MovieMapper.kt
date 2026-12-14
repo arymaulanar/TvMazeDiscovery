@@ -13,6 +13,6 @@ fun MovieDto.toDomain() = Movie(
     runtimeInMinutes = runtime.orEmpty().toString(),
     summary = summary.orEmpty(),
     imageUrl = image?.original ?: image?.medium.orEmpty(),
-    detailUrl = detailUrl.orEmpty(),
+    detailUrl = detailUrl?.self?.href.orEmpty(),
     rating = rating?.average.orEmpty().toString()
 )

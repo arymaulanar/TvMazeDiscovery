@@ -8,7 +8,7 @@ data class MovieDto(
     val identifier: Int? = null,
 
     @SerializedName("_links")
-    val detailUrl: String? = null,
+    val detailUrl: LinksDto? = null,
 
     val name: String? = null,
     val genres: List<String>? = null,

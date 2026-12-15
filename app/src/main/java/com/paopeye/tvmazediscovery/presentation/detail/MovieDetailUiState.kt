@@ -7,5 +7,6 @@ import com.paopeye.tvmazediscovery.presentation.base.UiState
 data class MovieDetailUiState(
     val movieIdentifier: String = emptyString(),
     val movie: UiState<Movie> = UiState.Loading,
-    val isShowErrorDialog: Boolean = false
+    val isShowErrorDialog: Boolean = false,
+    val isMovieFavorite: Boolean = false
 )

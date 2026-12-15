@@ -34,7 +34,6 @@ class HomeViewModel @Inject constructor(
 
     fun onEvent(event: HomeUiEvent) {
         when (event) {
-            is HomeUiEvent.OnClickMovie -> {}
             is HomeUiEvent.OnChangeQuery -> onChangeQuery(event.query)
             HomeUiEvent.OnRetry -> onRetry()
             is HomeUiEvent.OnShowErrorDialog -> onShowErrorDialog(event.isShow)

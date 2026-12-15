@@ -9,13 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
 fun DashboardTab(
-    pagerState: PagerState
+    pagerState: PagerState,
+    scope: CoroutineScope
 ) {
-    val scope = rememberCoroutineScope()
     PrimaryTabRow(
         selectedTabIndex = pagerState.currentPage,
         indicator = {

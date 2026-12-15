@@ -16,6 +16,10 @@ sealed interface AppError {
         val message: String
     ) : AppError
 
+    data class Database(
+        val message: String
+    ) : AppError
+
     data class Unknown(
         val message: String
     ) : AppError
@@ -32,12 +36,14 @@ fun AppError.messageRes(): Int? = when (this) {
     AppError.Server -> R.string.error_server
     is AppError.Validation -> null
     is AppError.Unknown -> null
+    is AppError.Database -> null
 }
 
 fun getCustomMessage(appError: AppError): String {
     return when (appError) {
         is AppError.Validation -> appError.message
         is AppError.Unknown -> appError.message
+        is AppError.Database -> appError.message
         else -> "Something went wrong."
     }
 }

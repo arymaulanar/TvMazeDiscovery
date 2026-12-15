@@ -4,12 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.paopeye.tvmazediscovery.domain.model.Movie
 import com.paopeye.tvmazediscovery.domain.repository.MovieRepository
 import com.paopeye.tvmazediscovery.domain.resultstate.ResultState
 import com.paopeye.tvmazediscovery.kit.constant.getCustomMessage
 import com.paopeye.tvmazediscovery.kit.constant.messageRes
 import com.paopeye.tvmazediscovery.presentation.base.UiState
-import com.paopeye.tvmazediscovery.presentation.home.HomeUiEvent
 import com.paopeye.tvmazediscovery.presentation.navigation.Detail
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,13 +31,51 @@ class MovieDetailViewModel @Inject constructor(
     init {
         _uiState.update { it.copy(movieIdentifier = args.movieId) }
         onGetMovieDetail(args.movieId)
+        observeExistingFavorite(args.movieId)
     }
 
     fun onEvent(event: MovieDetailUiEvent) {
         when (event) {
-            is MovieDetailUiEvent.OnClickAddFavorite -> {}
+            is MovieDetailUiEvent.OnToggleFavorite -> onToggleFavorite(event.movie)
             is MovieDetailUiEvent.OnShowErrorDialog -> _uiState.update { it.copy(isShowErrorDialog = event.isShow) }
             MovieDetailUiEvent.OnRetry -> onGetMovieDetail(args.movieId)
+        }
+    }
+
+    private fun onToggleFavorite(movie: Movie) {
+        viewModelScope.launch {
+            if (uiState.value.isMovieFavorite) {
+                movieRepository.deleteFavoriteMovie(movie.identifier)
+            } else {
+                movieRepository.insertFavoriteMovie(listOf(movie))
+            }
+        }
+    }
+
+    private fun observeExistingFavorite(movieId: String) {
+        viewModelScope.launch {
+            movieRepository.isMovie(movieId.toInt()).collect { result ->
+                when (result) {
+                    is ResultState.Success -> {
+                        _uiState.update {
+                            it.copy(isMovieFavorite = result.data)
+                        }
+                    }
+
+                    is ResultState.Error -> {
+                        _uiState.update {
+                            it.copy(
+                                isShowErrorDialog = true,
+                                movie =
+                                    UiState.Error(
+                                        messageRes = result.errorMessage.messageRes(),
+                                        message = getCustomMessage(result.errorMessage)
+                                    )
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 

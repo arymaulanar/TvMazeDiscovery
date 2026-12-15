@@ -16,4 +16,7 @@
     <string name="retry">Retry</string>
     <string name="close">Close</string>
     <string name="search_not_found">Search Not Found</string>
+    <string name="no_favorite_yet">No Favorite Yet</string>
+    <string name="explore_tv_shows_and_save">Explore TV shows and save your favorites for easy access anytime.</string>
+    <string name="explore_tv_shows">Explore TV shows</string>
 </resources>

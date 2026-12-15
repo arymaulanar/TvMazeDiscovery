@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.paopeye.tvmazediscovery.presentation.favorite.FavoriteScreen
 import com.paopeye.tvmazediscovery.presentation.home.HomeScreen
 import com.paopeye.tvmazediscovery.uikit.widget.dashboardtab.DashboardTab
 import com.paopeye.tvmazediscovery.uikit.widget.screenscaffold.ScreenScaffold
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -20,12 +22,14 @@ fun DashboardScreen(
         initialPage = 0,
         pageCount = { 2 }
     )
+    val scope = rememberCoroutineScope()
     ScreenScaffold("TvMaze") {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             DashboardTab(
-                pagerState = pagerState
+                pagerState = pagerState,
+                scope = scope
             )
 
             HorizontalPager(
@@ -38,7 +42,14 @@ fun DashboardScreen(
                         onNavigateToDetail = onNavigateToDetail
                     )
 
-                    1 -> FavoriteScreen()
+                    1 -> FavoriteScreen(
+                        onNavigateToHome = {
+                            scope.launch {
+                                pagerState.animateScrollToPage(0)
+                            }
+                        },
+                        onNavigateToDetail = onNavigateToDetail
+                    )
                 }
             }
         }

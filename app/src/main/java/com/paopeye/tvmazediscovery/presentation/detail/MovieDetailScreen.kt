@@ -53,7 +53,16 @@ fun MovieDetailScreen(
     ScreenScaffold(isShowBackButton = true, onBackClick = onClickBackButton) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp)) {
             when (val state = uiState.movie) {
-                is UiState.Success -> MovieDetailView(state.data)
+                is UiState.Success -> MovieDetailView(
+                    state.data,
+                    uiState.isMovieFavorite,
+                    {
+                        viewModel.onEvent(
+                            MovieDetailUiEvent.OnToggleFavorite(state.data)
+                        )
+                    }
+                )
+
                 is UiState.Error -> {
                     var message = state.message
                     if (state.messageRes !== null) message = stringResource(state.messageRes)
@@ -126,7 +135,7 @@ fun MovieDetailShimmer() {
 }
 
 @Composable
-fun MovieDetailView(movie: Movie) {
+fun MovieDetailView(movie: Movie, isFavorite: Boolean, onToggleFavorite: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxHeight(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -155,7 +164,11 @@ fun MovieDetailView(movie: Movie) {
                 Pill(text = "${movie.runtimeInMinutes} minutes")
             }
         }
-        FavoriteToggleButton(false, onToggleFavorite = {}, isLoading = false)
+        FavoriteToggleButton(
+            isFavorite = isFavorite,
+            onToggleFavorite = onToggleFavorite,
+            isLoading = false
+        )
         Text("Synopsis", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
         HtmlText(html = movie.summary)
     }

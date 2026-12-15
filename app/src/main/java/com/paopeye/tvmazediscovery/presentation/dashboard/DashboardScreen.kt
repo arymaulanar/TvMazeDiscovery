@@ -7,6 +7,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.paopeye.tvmazediscovery.R
 import com.paopeye.tvmazediscovery.presentation.favorite.FavoriteScreen
 import com.paopeye.tvmazediscovery.presentation.home.HomeScreen
 import com.paopeye.tvmazediscovery.uikit.widget.dashboardtab.DashboardTab
@@ -23,7 +25,7 @@ fun DashboardScreen(
         pageCount = { 2 }
     )
     val scope = rememberCoroutineScope()
-    ScreenScaffold("TvMaze") {
+    ScreenScaffold(stringResource(R.string.app_name)) {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {

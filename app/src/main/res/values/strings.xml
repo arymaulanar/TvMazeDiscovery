@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">TvMazeDiscovery</string>
+    <string name="app_name">TVPulse</string>
     <string name="error_network">Please check your internet connection.</string>
     <string name="error_time_out">The request timed out.</string>
     <string name="error_unauthorized">Authentication failed.</string>

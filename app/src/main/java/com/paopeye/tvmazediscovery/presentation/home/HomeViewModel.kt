@@ -12,6 +12,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -26,18 +27,30 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val movieRepository: MovieRepository
 ) : ViewModel() {
+    private val retryTick = MutableStateFlow(0)
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState = _uiState.asStateFlow()
+
 
     fun onEvent(event: HomeUiEvent) {
         when (event) {
             is HomeUiEvent.OnClickMovie -> {}
             is HomeUiEvent.OnChangeQuery -> onChangeQuery(event.query)
+            HomeUiEvent.OnRetry -> onRetry()
+            is HomeUiEvent.OnShowErrorDialog -> onShowErrorDialog(event.isShow)
         }
     }
 
     init {
         observeSearchQuery()
+    }
+
+    private fun onRetry() {
+        retryTick.update { it + 1 }
+    }
+
+    private fun onShowErrorDialog(isShow: Boolean) {
+        _uiState.update { it.copy(isShowErrorDialog = isShow) }
     }
 
     private fun onChangeQuery(query: String) {
@@ -47,11 +60,14 @@ class HomeViewModel @Inject constructor(
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private fun observeSearchQuery() {
         viewModelScope.launch {
-            _uiState
-                .map { it.query }
-                .distinctUntilChanged()
-                .debounce { query -> if (query.isBlank()) 0L else 500L }
-                .distinctUntilChanged()
+            combine(
+                _uiState
+                    .map { it.query }
+                    .distinctUntilChanged()
+                    .debounce { query -> if (query.isBlank()) 0L else 500L }
+                    .distinctUntilChanged(),
+                retryTick,
+            ) { query, _ -> query }
                 .flatMapLatest { query ->
                     if (query.isBlank()) loadMovies() else searchMovies(query)
                 }
@@ -78,12 +94,15 @@ class HomeViewModel @Inject constructor(
                 }
             }
 
-            is ResultState.Error -> emit(
-                UiState.Error(
-                    messageRes = result.errorMessage.messageRes(),
-                    message = getCustomMessage(result.errorMessage)
+            is ResultState.Error -> {
+                _uiState.update { it.copy(isShowErrorDialog = true) }
+                emit(
+                    UiState.Error(
+                        messageRes = result.errorMessage.messageRes(),
+                        message = getCustomMessage(result.errorMessage)
+                    )
                 )
-            )
+            }
         }
     }
 
@@ -94,12 +113,15 @@ class HomeViewModel @Inject constructor(
                 if (result.data.isEmpty()) UiState.Empty else UiState.Success(result.data)
             )
 
-            is ResultState.Error -> emit(
-                UiState.Error(
-                    messageRes = result.errorMessage.messageRes(),
-                    message = getCustomMessage(result.errorMessage)
+            is ResultState.Error -> {
+                _uiState.update { it.copy(isShowErrorDialog = true) }
+                emit(
+                    UiState.Error(
+                        messageRes = result.errorMessage.messageRes(),
+                        message = getCustomMessage(result.errorMessage)
+                    )
                 )
-            )
+            }
         }
     }
 }

@@ -7,5 +7,6 @@ import com.paopeye.tvmazediscovery.presentation.base.UiState
 data class HomeUiState(
     val content: UiState<List<Movie>> = UiState.Loading,
     val movies: List<Movie> = emptyList(),
-    val query: String = emptyString()
+    val query: String = emptyString(),
+    val isShowErrorDialog: Boolean = false
 )

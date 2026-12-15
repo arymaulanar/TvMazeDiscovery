@@ -6,7 +6,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavController
 import com.paopeye.tvmazediscovery.presentation.favorite.FavoriteScreen
 import com.paopeye.tvmazediscovery.presentation.home.HomeScreen
 import com.paopeye.tvmazediscovery.uikit.widget.dashboardtab.DashboardTab
@@ -15,7 +14,7 @@ import com.paopeye.tvmazediscovery.uikit.widget.screenscaffold.ScreenScaffold
 
 @Composable
 fun DashboardScreen(
-    navController: NavController
+    onNavigateToDetail: (id: String) -> Unit
 ) {
     val pagerState = rememberPagerState(
         initialPage = 0,
@@ -35,7 +34,10 @@ fun DashboardScreen(
             ) { page ->
 
                 when (page) {
-                    0 -> HomeScreen()
+                    0 -> HomeScreen(
+                        onNavigateToDetail = onNavigateToDetail
+                    )
+
                     1 -> FavoriteScreen()
                 }
             }

@@ -22,4 +22,10 @@ class MovieRepositoryImpl @Inject constructor(private val service: TvMazeService
             service.searchMovie(query).mapNotNull { it.show }.map { it.toDomain() }
         }
     }
+
+    override suspend fun getMovieDetail(id: String): ResultState<Movie> {
+        return safeApiCall {
+            service.getMovieDetail(id).toDomain()
+        }
+    }
 }

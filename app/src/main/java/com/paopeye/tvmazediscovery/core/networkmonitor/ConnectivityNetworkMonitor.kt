@@ -34,7 +34,6 @@ class ConnectivityNetworkMonitor @Inject constructor(
             }
         }
 
-        // The callback only fires on changes, so send the current state first
         trySend(connectivityManager.currentlyOnline())
         connectivityManager.registerDefaultNetworkCallback(callback)
 

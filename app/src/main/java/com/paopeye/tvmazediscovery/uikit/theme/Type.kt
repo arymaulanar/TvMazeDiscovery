@@ -1,8 +1,9 @@
 package com.paopeye.tvmazediscovery.uikit.theme
 
-import android.graphics.Typeface
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.DeviceFontFamilyName
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -35,7 +36,14 @@ val Typography = Typography(
 )
 
 private val TvPulseFont = FontFamily(
-    Typeface.create("sans-serif-condensed", Typeface.NORMAL)
+    Font(
+        familyName = DeviceFontFamilyName("sans-serif-condensed"),
+        weight = FontWeight.Normal
+    ),
+    Font(
+        familyName = DeviceFontFamilyName("sans-serif-condensed"),
+        weight = FontWeight.Bold
+    )
 )
 
 val TvPulseTypography = Typography(

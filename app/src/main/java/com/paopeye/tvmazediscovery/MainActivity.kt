@@ -7,14 +7,18 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import com.paopeye.tvmazediscovery.presentation.base.LocalNetworkState
+import com.paopeye.tvmazediscovery.presentation.base.NetworkUiState
 import com.paopeye.tvmazediscovery.presentation.navigation.NavigationHost
 import com.paopeye.tvmazediscovery.uikit.theme.TvMazeDiscoveryTheme
 import com.paopeye.tvmazediscovery.uikit.widget.errordialog.ErrorDialog
@@ -38,11 +42,17 @@ fun AppRoot(viewModel: MainViewModel = hiltViewModel()) {
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     var dismissed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isOnline) { if (isOnline) dismissed = false }
-    NavigationHost(navController = rememberNavController())
+    val networkState = NetworkUiState(
+        isOnline = isOnline,
+        offlineDialogDismissed = dismissed,
+    )
+    CompositionLocalProvider(LocalNetworkState provides networkState) {
+        NavigationHost(navController = rememberNavController())
+    }
     if (!isOnline && !dismissed) {
         ErrorDialog(
-            title = "No internet connection",
-            message = "Some features may not work until you're back online.",
+            title = stringResource(R.string.error_no_internet_title),
+            message = stringResource(R.string.error_no_internet_message),
             icon = Icons.Default.WifiOff,
             onDismiss = { dismissed = true },
         )

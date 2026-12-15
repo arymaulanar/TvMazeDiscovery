@@ -8,4 +8,12 @@
     <string name="error_rate_limit">Too many requests. Please try again later.</string>
     <string name="error_maintenance">The service is under maintenance.</string>
     <string name="error_server">Something went wrong on the server.</string>
+    <string name="error_title">Oops, something went wrong</string>
+    <string name="error_no_internet_title">No internet connection</string>
+    <string name="error_no_internet_message">Some features may not work until you\'re back online.</string>
+    <string name="error_empty_search">Oops, nothing found. Try another keyword or check your spelling.</string>
+    <string name="error_empty_movies">Currently there is no movies to show</string>
+    <string name="retry">Retry</string>
+    <string name="close">Close</string>
+    <string name="search_not_found">Search Not Found</string>
 </resources>

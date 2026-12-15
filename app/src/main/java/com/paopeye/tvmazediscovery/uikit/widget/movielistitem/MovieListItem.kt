@@ -17,6 +17,7 @@ import com.paopeye.tvmazediscovery.uikit.widget.movieitem.MovieItem
 fun MovieList(
     movies: List<Movie>,
     modifier: Modifier = Modifier,
+    onClickItem: (id: String) -> Unit
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -28,7 +29,7 @@ fun MovieList(
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                MovieItem(movies[index], onClick = {})
+                MovieItem(movies[index], onClick = onClickItem)
             }
         }
         item {

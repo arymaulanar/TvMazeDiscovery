@@ -5,8 +5,9 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
+import androidx.navigation.navDeepLink
 import com.paopeye.tvmazediscovery.presentation.dashboard.DashboardScreen
+import com.paopeye.tvmazediscovery.presentation.detail.MovieDetailScreen
 
 
 @Composable
@@ -20,15 +21,14 @@ fun NavigationHost(
         startDestination = Dashboard
     ) {
         composable<Dashboard> {
-            DashboardScreen(navController)
+            DashboardScreen(onNavigateToDetail = { navController.navigate(Detail(it)) })
         }
-        composable<Detail> { backStackEntry ->
-            val route = backStackEntry.toRoute<Detail>()
-//            DiscoverScreen(
-//                navController,
-//                route.genreId,
-//                route.genreName
-//            )
+        composable<Detail>(
+            deepLinks = listOf(navDeepLink<Detail>(basePath = "movieapp://detail"))
+        ) { _ ->
+            MovieDetailScreen(
+                onClickBackButton = { navController.popBackStack() }
+            )
         }
     }
 }

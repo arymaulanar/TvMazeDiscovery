@@ -34,14 +34,14 @@ import com.paopeye.tvmazediscovery.uikit.extension.noRippleClickable
 @Composable
 fun MovieItem(
     movie: Movie,
-    onClick: (Int) -> Unit,
+    onClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(2f / 3f)
-            .noRippleClickable() { onClick(movie.identifier) },
+            .noRippleClickable() { onClick(movie.identifier.toString()) },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.White
